@@ -1,0 +1,23 @@
+await setArt(true,false)
+report.roofs=[]
+for(const [name,x,z,reference] of [
+ ['图书馆东翼',57,39,60.86],['图书馆西翼',-57,39,60.86],
+ ['图书馆中庭南翼',0,34,54.98],['北食堂',132,-210,23.74],
+ ['至诚楼高梯塔',-148,215.54,39.27],['人体科学馆',-272,261,30.31],
+ ['南食堂通风机',292,86,21.715],['至精楼西梯间',170,69,30.4],
+ ['南食堂板高端',306.56,58.0,21.02],['南食堂板低端',306.56,62.65,20.32],
+ ['北区公寓',24,-200,54.95],['南区公寓',366,172,59.9]
+]){
+ reset();action('Digit2');p.set(x,reference+12,z);tick(100)
+ const height=roofAt(x,z,135)
+ report.roofs.push([name,height,p.y])
+ check(height>=reference-.08&&Math.abs(height-p.y)<.06&&!exam.altitude&&!solidAt(p.x,p.z,p.y),name+' roof '+height+' vs '+reference)
+ const landed=p.y
+ action('KeyJ');tick(25);check(p.y>landed+3,name+' jump')
+ tick(70);check(Math.abs(landed-p.y)<.06,name+' landing')
+ if(x===57)await snap('实测·图书馆楼顶')
+}
+const heights=report.roofs.filter(([name])=>name.includes('食堂板')).map(q=>q[2])
+check(Math.abs(heights[0]-heights[1]-.75)<.04,'flat solar array '+heights)
+openLobby(0);action('KeyO');action('KeyH');flyover.cut(1);await window.snap('细节·图书馆')
+

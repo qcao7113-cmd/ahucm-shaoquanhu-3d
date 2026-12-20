@@ -1,0 +1,13 @@
+const onRoad = []
+for(const obj of sceneryObjects){
+ const q=obj.bounds.getSize(new V()),s=obj.bounds.getCenter(new V())
+ if(q.y<.3||obj.bounds.min.y>4.5||q.x>60||q.z>60)continue
+ if(avenueClearance(s.x,s.z) < -.2)onRoad.push([obj.name,+s.x.toFixed(2),+s.z.toFixed(2),+q.x.toFixed(1),+q.z.toFixed(1)])
+}
+report.road=onRoad.slice(0,90)
+report.number=onRoad.length
+report.tree=trunks.concat(flowerTrees).filter(a=>avenueClearance(a.x,a.z)<1).map(a=>[a.x,a.z])
+report.doors=rooms.doors.filter(d=>d.b.porch).map(d=>[d.name,Math.round(d.x),Math.round(d.z),!!solidAt(d.x,d.z,stairY(d.x,d.z),1)])
+check(!report.number&&!report.tree.length,'road intrusions '+JSON.stringify([onRoad,report.tree]))
+check(!report.doors.some(q=>q[3]),'narrow doors '+JSON.stringify(report.doors.filter(q=>q[3])))
+report.doors=report.doors.length

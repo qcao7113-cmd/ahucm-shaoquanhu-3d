@@ -1,0 +1,20 @@
+await setArt(true,false)
+await Promise.all([emblemReady,inscriptionReady])
+action('KeyF')
+tick(7)
+report.portalMismatch=rooms.doors.filter(d=>d.b.porch&&Math.hypot(d.b.porch.x-d.x,d.b.porch.z-d.z)>6).map(d=>d.b.name)
+report.missing=solids.filter(b=>b.porch&&!rooms.doors.some(d=>d.b===b)).map(d=>d.name)
+report.targets=rooms.doors.filter(d=>d.b.porch).map(d=>[d.b.name,...[d.x,d.z].map(Math.round)])
+report.boxes=buildingBoxes.length
+report.collision=solids.filter(b=>b.porch&&blocked(b.porch.x,b.porch.z,1)).map(b=>b.name)
+for(const [n,cam,target,fov] of [
+ ['至精楼',[64,63,64],[151,14,155],51],['针灸推拿学院',[149,7,88],[186,9,137],49],['惟是楼',[110,26,-89],[161,13,-136],56],
+ ['北食堂',[112,25,-140],[145,9,-211],50],['南食堂',[205,47,161],[301,9,97],56],['南区公寓',[255,67,293],[363,21,136],54],
+ ['北区公寓',[-41,44,-106],[-127,23,-232],49],['至诚楼',[-268,10,343],[-181,14,276],45],['杏林门廊',[-132,9,311],[-169,6,281],48],
+ ['图书馆全景',[0,16,180],[0,29,48],50],['南门全貌',[0,11,465],[0,12,378],52],
+ ['校园航拍',[-185,393,660],[30,8,26],49]]){
+ p.set(...cam);carCam.position.set(...cam);carCam.fov=fov;carCam.updateProjectionMatrix();carCam.lookAt(...target)
+ player.visible=false;ui.style.visibility='hidden';realism.frame(true)
+ renderer.render(scene,carCam);await window.snap('核对·'+n)
+}
+report.triangles=renderer.info.render.triangles

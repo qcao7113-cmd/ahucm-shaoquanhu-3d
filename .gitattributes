@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
+*.glb binary
+*.blend binary
+*.mp4 binary
+*.exe binary
+项目源码/vendor/* linguist-vendored
+项目源码/surfaces.js linguist-generated
+项目源码/stone.js linguist-generated
+项目源码/emblem.js linguist-generated
+项目源码/physician.js linguist-generated
+项目源码/pondInk.js linguist-generated

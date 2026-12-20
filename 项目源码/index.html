@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>少荃湖校区 · 安徽中医药大学</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="pins"></div>
+<header>
+<canvas class="mark" width="282" height="282" role="img" aria-label="安徽中医药大学校徽"></canvas>
+<div><h1>安徽中医药大学</h1><div class="sub">少荃湖校区 <i></i> 三维校园</div></div>
+</header>
+<div class="actions">
+<button id="map" class="glass" data-icon="map">手绘地图</button>
+<button id="help" class="glass square" data-icon="help" aria-label="操作说明" title="操作说明"></button>
+<button id="fullscreen" class="glass square" data-icon="expand" aria-label="切换全屏" title="切换全屏"></button>
+</div>
+<div id="tools">
+<button id="north" class="glass" title="指向正北" aria-label="指向正北"><span>N</span><svg viewBox="0 0 30 30"><path d="M15 1 21 18 15 15 9 18Z" fill="#be5b3d"/><path d="M15 29 21 18 15 15 9 18Z" fill="#9cb1aa"/></svg></button>
+<div class="glass zoom"><button id="plus" aria-label="放大" data-icon="plus"></button><button id="minus" aria-label="缩小" data-icon="minus"></button></div>
+<button id="top" class="glass square" aria-label="俯视图" title="俯视图" data-icon="layers"></button>
+</div>
+<nav class="glass">
+<button id="home" class="active" data-icon="home">全景</button>
+<button id="places" data-icon="building">地点</button>
+<button id="tour" data-icon="route">漫游</button>
+<i></i>
+<button id="labels" data-icon="label" aria-pressed="true">标注</button>
+<button id="light" data-icon="sun">日照</button>
+</nav>
+<div class="legend"><span data-icon="mouse"></span>拖动旋转 <b>·</b> 滚轮缩放 <b>·</b> 右键平移</div>
+<aside class="glass" hidden>
+<div class="row"><strong>校园地点</strong><button id="close" data-icon="x" aria-label="关闭地点"></button></div>
+<label><span data-icon="search"></span><input type="search" placeholder="查找楼宇、景点或宿舍" aria-label="查找地点"></label>
+<div id="list"></div>
+</aside>
+<article class="glass" hidden>
+<div class="row"><small></small><button id="dismiss" data-icon="x" aria-label="关闭详情"></button></div>
+<h2></h2><p></p>
+<div id="player" hidden><button id="prev" data-icon="prev" aria-label="上一站"></button><button id="pause">暂停</button><button id="next" data-icon="next" aria-label="下一站"></button><span></span></div>
+</article>
+<dialog><button id="exit" class="square" data-icon="x" aria-label="关闭"></button>
+<img src="map.jpg" alt="用户提供的少荃湖校区手绘地图">
+<div id="guide">
+<h2>探索少荃湖校区</h2>
+<p>拖动旋转视角，滚轮缩放，按住右键平移。触屏可用双指缩放和平移。</p>
+<p>点击建筑、标注或通过「地点」搜索定位。「漫游」会依次带你走访校园，可随时暂停和切换站点。</p>
+<p>使用 W、A、S、D 平移，方向键转动镜头。按空格暂停漫游，按 Esc 退出当前视图。</p>
+<p>模型参考少荃湖校区手绘图、学校航拍与实景照片。建筑尺寸及部分立面为估算，室内和校外街区为游戏设计。</p>
+</div>
+</dialog>
+<div id="loading">正在构建少荃湖校区…</div>
+<script src="vendor/three.min.js"></script>
+<script src="emblem.js"></script>
+<script src="stone.js"></script>
+<script src="faculties.js"></script>
+<script src="refectory.js"></script>
+<script src="architecture.js"></script>
+<script src="botany.js"></script>
+<script src="pondInk.js"></script>
+<script src="pond.js"></script>
+<script src="physician.js"></script>
+<script src="campus.js"></script>
+<script src="app.js"></script>
+<script src="district.js"></script>
+<script src="environment.js"></script>
+<script src="vendor/cannon.js"></script>
+<script src="rigid.js"></script>
+<script src="collapse.js"></script>
+<script src="viewrig.js"></script>
+<script src="exam.js"></script>
+<script src="surfaces.js"></script>
+<script src="grove.js"></script>
+<script src="outfits.js"></script>
+<script src="materials.js"></script>
+<script src="realism.js"></script>
+<script src="lobby.js"></script>
+<script src="flyover.js"></script>
+<script src="atlas.js"></script>
+<script src="traffic.js"></script>
+<script src="community.js"></script>
+<script src="interiors.js"></script>
+<script src="market.js"></script>
+<script src="venues.js"></script>
+<script src="lake.js"></script>
+<script src="hits.js"></script>
+<script src="wanted.js"></script>
+<script src="ride.js"></script>
+</body></html>

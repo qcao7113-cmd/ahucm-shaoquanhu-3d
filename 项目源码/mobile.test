@@ -1,0 +1,46 @@
+await setArt(true,false)
+report.screen=[]
+const inside=(id)=>{
+ const r=$(id).getBoundingClientRect()
+ return r.width>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1
+}
+for(const [w,h] of [[390,844],[844,390],[1440,860]]){
+ await window.viewport(w,h)
+ await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))
+ openLobby(0);adjust();tick(2)
+ await window.snap('端测·'+w+'开场')
+ check(inside('#seeCampus')&&inside('#launch'),'launch '+w)
+ $('#seeCampus').click();flyover.cut(24)
+ await window.snap('端测·'+w+'航拍')
+ check(inside('#tourSelect')&&inside('#tourLand')&&inside('#tourNext'),'flight '+w)
+ $('#tourLand').click();tick(4);openSheet('map')
+ const frame=$('#sbox');const state=[w,frame.clientHeight,frame.scrollHeight,atlasUI.labels.length]
+ report.screen.push(state)
+ await window.snap('端测·'+w+'地图')
+ const q=$('#spotQuery')
+ const enter=t=>{q.value=t;q.dispatchEvent(new Event('input'))}
+ enter('至精楼');check(selection&&$('#spotFind span').textContent==='4 处','search')
+ enter('没有这个楼');check(!selection&&$('#warpRide').disabled&&!atlasUI.labels.length,'empty results')
+ enter('南食堂');check(selection===destinations[11],'refine')
+ $('#spotTabs').children[1].click();check($('#spotFind span').textContent==='15 处','academic count '+$('#spotFind span').textContent)
+ for(const d of destinations){
+  atlasUI.open(d)
+  const labels=atlasUI.labels
+  check(labels[0]?.spot===d,'selected pin '+d[2])
+  for(const l of labels){
+   check(atlasUI.hit(l.x*1284/858-592,l.y*1284/858-642)===l.spot,'map label click')
+   check(!labels.some(o=>o!==l&&Math.abs(o.x-l.x)<l.w+o.w&&Math.abs(o.y-l.y)<l.h+o.h),'overlap')
+  }
+ }
+ enter('南食堂')
+ await window.snap('端测·'+w+'检索')
+ $('#warpRide').click();tick(4)
+ check(!frozen&&rooms.near?.b.name==='南食堂','warp')
+ await snap('端测·'+w+'步行')
+ const d=rooms.doors.find(d=>d.b.name==='中医学院')
+ p.set(d.x,0,d.z);yaw=camYaw=Math.atan2(d.nx,d.nz);tick(3);action('KeyI');tick(6)
+ input.add('KeyW');tick(117);input.clear();tick(10);action('KeyI');tick(2)
+ await snap('端测·'+w+'答题');check(rooms.asking&&inside('#classQuiz'),'quiz')
+ action('Digit1');action('KeyF');tick(2)
+}
+

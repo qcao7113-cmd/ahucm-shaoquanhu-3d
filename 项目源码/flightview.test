@@ -1,0 +1,17 @@
+openLobby(0);await setArt(true,false)
+action('KeyO');check(flyover.active&&$('#flyover').offsetWidth>0,'flyover not showing')
+await window.snap('实测·航拍菜单')
+action('KeyH')
+for(let i=0;i<flyover.views.length;i++){
+ flyover.cut(i);await window.snap('航拍·'+String(i+1).padStart(2,'0'))
+}
+report.views=flyover.views.length;report.landings=0
+for(const [i,[name]] of flyover.views.entries()){
+ const [x,z]=destinations.find(d=>d[2]===name)
+ flyover.cut(i);action('Enter');tick(4)
+ check(!lobby.active&&!flyover.active&&!frozen&&Math.hypot(p.x-x,p.z-z)<1&&!blocked(x,z,1.4),'landing '+name)
+ report.landings++;openLobby(0);action('KeyO')
+}
+flyover.cut(11);action('Enter');tick(20)
+check(!lobby.active&&!flyover.active&&!frozen&&rooms.near?.b.name==='北食堂','flight landing')
+await snap('实测·北食堂落地')

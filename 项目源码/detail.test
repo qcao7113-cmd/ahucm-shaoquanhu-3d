@@ -1,0 +1,26 @@
+await setArt(true,false)
+openLobby(0);action('KeyO');action('KeyH')
+const frame=async(n,eye,target,fov=46)=>{
+ flyover.views[0]=['近景',n,eye,target,fov];flyover.cut(0)
+ await window.snap('细节·'+n)
+}
+await frame('行人',[7,3.3,351],[7,1.9,343],39)
+await frame('药园',[0,5,-99.42],[8,1.9,-112],51)
+await frame('宿舍',[304,17,220],[365,23,187])
+await frame('食堂',[244,7,117],[262,8,94])
+await frame('北食堂',[72,8,-155],[121,9,-187])
+await frame('南门',[5,11,435],[0,15,364],54)
+flyover.cut(26);await window.snap('细节·一鉴塘')
+flyover.cut(20);await window.snap('细节·亭子')
+await frame('西侧',[96,20,86],[169,12,66],44)
+await frame('中轴',[0,7.1,332],[0,12,162],46)
+flyover.cut(21);await window.snap('细节·药园上空')
+flyover.cut(25);await window.snap('细节·田径场东侧')
+const c=streets.cars[0],van=streets.cars[1]
+for(const [a,x] of [[c,0],[van,6]]){
+ a.o.position.set(x,0,318);a.o.rotation.set(0,0,0);a.o.visible=true
+}
+await frame('车头',[-7,4.27,304],[2,1.7,318],39)
+await frame('车尾',[15,5,330],[3,1.7,318],42)
+report.tri=renderer.info.render.triangles
+

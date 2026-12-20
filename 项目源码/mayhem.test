@@ -1,0 +1,78 @@
+await setArt(true,false)
+const start=(x,z,a=0,m=0,v=28)=>{
+ changeRide(m);yaw=camYaw=a;pace=v;slip=0;angle=0;orbit=0;view=0;lift=.09
+ p.set(x,0,z);input.clear();input.add(v>=0?'KeyW':'KeyS')
+}
+const d=rooms.doors.find(v=>v.name==='北食堂')
+start(150,-163);tick(24)
+check(p.z>=-169&&!d.b.demolished&&wanted.heat===0,'ordinary stairs must block car')
+reset();action('KeyV')
+start(150,-163);tick(14)
+check(d.b.demolished&&collapse.physics.slabs.length&&wanted.rank===1,'no building impact '+[wanted.heat,d.b.demolished])
+report.fragments=collapse.physics.slabs.length
+check(collapse.physics.slabs.some(({body})=>body.velocity.z<-15&&body.velocity.y>3),'missing directional impulse')
+tick(6);await snap('驾驶·北食堂撞击')
+tick(25);check(p.z< -185&&pace>23,'asphalt rubble blocks god mode')
+check(wanted.active.length===2,'no pursuit '+wanted.active.length)
+start(-182,365,0,0,30)
+const letter=sceneryObjects.find(o=>o.name==='草坪纪念字'&&o.collider.x===-182)
+const r=letter.ranges[0],raw=(n)=>r.g.attributes[n].array.slice(r.start*3,r.end*3)
+const p0=raw('position'),n0=raw('normal')
+tick(17)
+check(letter.demolished&&collapse.physics.thrown.length&&p.z<356,'letter did not launch')
+check(raw('position').some(v=>v>3)&&raw('position').some((v,i)=>Math.abs(p0[i]-v)>4),'original prop not in flight')
+await snap('驾驶·纪念字')
+reset();tick(1)
+check(raw('position').every((v,i)=>p0[i]===v)&&raw('normal').every((v,i)=>n0[i]===v)&&!letter.demolished,'in-flight reset')
+check(!wanted.heat&&!wanted.active.length&&!d.b.demolished&&!collapse.physics.thrown.length,'R')
+const car=streets.cars[0],q=car.o.position.clone(),a=car.o.rotation.y
+start(q.x-13*sin(a),q.z-13*cos(a),a+pi,2,30);tick(16)
+check(car.body&&car.broken&&car.body.velocity.y>1&&pace>19,'traffic collision')
+report.carSpeed=car.body.velocity.length()
+await snap('驾驶·掀翻车辆')
+reset()
+start(-182,346,0,0,-13);tick(36)
+check(letter.demolished&&p.z>352,'reverse ram')
+reset()
+start(-182,359,0,1,6);tick(45)
+check(!letter.demolished&&p.z>356,'foot ram')
+reset()
+start(15,385);tick(31)
+check(southFrame.demolished&&p.z<370,'gate ram')
+report.gate=collapse.physics.slabs.length
+reset()
+for(const o of sceneryObjects.filter(o=>o.name==='长椅').slice(0,27))hits.impact(o,o.bounds.getCenter(new V()),0,false,()=>{})
+tick(195)
+check(wanted.rank===3&&wanted.active.length===6,'weapon escalation '+[wanted.heat,wanted.rank,wanted.active.length])
+check(wanted.hp===100,'god mode health')
+action('KeyV');tick(115)
+check(wanted.hp<100,'no attacks '+JSON.stringify(wanted.active.map(a=>[a.o.position.toArray(),a.age,a.ready,a.strike,gameT])))
+report.hp=wanted.hp
+action('KeyV');action('Digit2');input.clear()
+const spirit=wanted.active[0]
+yaw=camYaw=Math.atan2(p.x-spirit.o.position.x,p.z-spirit.o.position.z)
+tick(2);await snap('通缉·追缉灵')
+input.add('KeyK');tick(110);input.clear()
+check(wanted.defeated>0&&rooms.coins>30,'gun hits on spirits '+wanted.active.map(m=>m.hp))
+report.defeated=wanted.defeated
+tick(1900)
+check(!wanted.heat&&!wanted.active.length&&$('#wanted').hidden,'cannot escape heat '+wanted.heat)
+for(const i of [0,1,2,3]){
+ reset();changeRide(1);p.set(301,0,-200)
+ wanted.damage('building')
+ tick(35)
+ const spirit=wanted.active[0]
+ spirit.o.position.set(p.x,1.22,p.z-9)
+ yaw=camYaw=0
+ action('Digit'+(i+1));tick(1)
+ const before=spirit.hp
+ action('KeyK');tick(36)
+ check(spirit.hp<before,'weapon '+i+' missed '+[spirit.hp,spirit.o.position.toArray()])
+}
+reset();wanted.damage('building');tick(4);rooms.inside(d);tick(2)
+check(!wanted.active.length&&wanted.rank,'indoor cleanup')
+rooms.leave();tick(55);check(wanted.active.length>0,'outdoor respawn')
+action('KeyQ');tick(4);check(!wanted.active.length&&!wanted.heat&&exam.fighting,'exam conflict')
+reset(true);wanted.damage('building');tick(4);check(!wanted.heat,'guard mode')
+reset(false,true);wanted.damage('building');tick(4);check(!wanted.heat,'race')
+reset();report.passed=true

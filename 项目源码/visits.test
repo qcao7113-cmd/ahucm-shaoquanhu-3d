@@ -1,0 +1,54 @@
+await setArt(true,false)
+report.blocked=[];report.direct=[]
+for(const spot of destinations){
+ const [x,z,name]=spot
+ openSheet('map');showChoice(spot);startExplore(true);tick(5)
+ if(spot.door){
+  check(rooms.near===spot.door,'wrong arrival '+name+' got '+rooms.near?.b.name)
+  check(!useBtn.hidden&&useBtn.dataset.label==='进入'+spot.door.name,'stale interaction '+name)
+  report.direct.push(name)
+ }
+ if(blocked(x,z,1.4)||Math.hypot(p.x-x,p.z-z)>4||lake.swimming){
+  const b=solidAt(x,z,0,1.4)
+  report.blocked.push([name,b?.name,b?.owner?.name,b?.x,b?.z,wet(x,z)])
+ }
+}
+report.collision=[]
+check(report.direct.includes('北食堂')&&report.direct.includes('地下超市')&&report.direct.includes('体育健康学院')&&report.direct.includes('南食堂')&&report.direct.includes('图书馆')&&report.direct.includes('知味小馆'),'arrival list')
+for(let d of rooms.doors){
+ const b=solidAt(d.x,d.z,stairY(d.x,d.z),.76)
+ if(b)report.collision.push([d.b.name,b.name||b.owner?.name,b.x,b.z])
+}
+for(const name of ['北食堂','南食堂','中西医结合学院','针灸推拿学院','护理学院','校医院','北宿舍 2 栋','南宿舍 1 栋','杏林商店','图书馆']){
+ const d=rooms.doors.find(q=>q.b.name===name)
+ check(d,name+' door unavailable')
+ p.set(d.x,stairY(d.x,d.z),d.z);yaw=camYaw=Math.atan2(d.nx,d.nz);tick(3)
+ check(rooms.near===d,name+' cannot approach '+rooms.near?.b.name)
+ action('KeyI');tick(5)
+ check(rooms.active&&rooms.current===d&&mode===1&&p.y===rooms.floor,name+' door entry failed')
+ if(/宿舍|食堂/.test(name)){
+  const v=view
+  if(!view)action('KeyC')
+  yaw=camYaw=name.includes('宿舍')?.46:0;lift=-.095;manualAim=true;tick(5)
+  await snap('室内·'+name)
+  yaw=camYaw=0;manualAim=false;if(v!==view)action('KeyC')
+ }
+ input.add('KeyW');tick(117);input.clear();tick(10)
+ check(rooms.byDesk,name+' desk obstructed')
+ const coins=rooms.coins
+ action('KeyI');tick(2)
+ if(d.kind[1]==='study'){
+  check(rooms.asking,'missing question')
+  if(name==='中西医结合学院')await snap('实测·课堂答题')
+  action('Digit1');tick(1)
+  check(!rooms.asking,'answer failed')
+ }else if(d.kind[1]==='food'){
+  check(rooms.coins===coins-8&&rooms.shield===1,'service or balance error')
+  await snap('实测·'+name+'点餐')
+ }
+ action('KeyF');tick(2)
+ check(!rooms.active&&Math.hypot(p.x-d.x,p.z-d.z)<1.1&&Math.abs(p.y-stairY(d.x,d.z))<1.2,name+' failed to exit')
+}
+report.coins=rooms.coins;report.stamp=rooms.stamp
+check(!report.blocked.length&&!report.collision.length,'unreachable location or door '+JSON.stringify([report.blocked,report.collision]))
+openSheet('map');showChoice(destinations[11]);await snap('实测·地点菜单')

@@ -1,0 +1,12 @@
+report.missing=destinations.filter(point=>!point.door).map(point=>point[2])
+report.detail={}
+for(const d of rooms.doors.filter(d=>/北食堂|地下超市|体育健康学院|大学生活动中心/.test(d.name))){
+ const scan=t=>{
+  const x=d.x+d.nx*t,z=d.z+d.nz*t,y=stairY(x,z)
+  const b=solidAt(x,z,y,.75)
+  const blocks=vicinity(x,z).filter(v=>touches(v,x,z,1.5)&&!(v.low>=4.8)).map(v=>[v.name||v.owner?.name,+v.x.toFixed(1),+v.z.toFixed(2),v.low,v.top,!!v.stair])
+  return [t,y,b?.name||b?.owner?.name,blocked(x,z,1.5,1),blocks.slice(-3)]
+ }
+ report.detail[d.name]=[d.x,d.z,...[-1,0,1.4,3,6,9.66,11,12].map(scan)]
+}
+console.log(JSON.stringify(report));delete report.detail

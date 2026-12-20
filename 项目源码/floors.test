@@ -1,0 +1,41 @@
+await setArt(true,false)
+report.halls=[]
+for(const name of ['北食堂','南食堂']){
+ const d=rooms.doors.find(q=>q.b.name===name)
+ p.set(d.x,stairY(d.x,d.z),d.z);yaw=camYaw=Math.atan2(d.nx,d.nz);tick(3);action('KeyI');tick(4)
+ const names=name==='北食堂'?['北一食堂','北二食堂','北三特色风味餐厅']:['南一食堂','南二食堂','岐黄社区服务大厅']
+ for(const [i,label] of names.entries()){
+  if(i===1)action('KeyN')
+  if(i===2)$('#roomFloors').children[i].click()
+  tick(7)
+  check(rooms.active&&rooms.heading===label&&rooms.multi&&p.y===230,'hall '+label)
+  report.halls.push(rooms.heading)
+  if(label.startsWith('岐黄')){
+   check(rooms.targets.some(a=>a.name==='红色邮筒')&&!rooms.targets.some(a=>a.name==='餐桌'),'community targets')
+   tick(130);await snap('室内·'+label)
+   yaw=camYaw=.69;manualAim=true;tick(3);await snap('室内·阅读角')
+   yaw=camYaw=0;manualAim=false
+  }else{
+   check(!rooms.targets.some(a=>a.name==='红色邮筒'),'stale targets')
+   if(i)await snap('室内·'+label)
+  }
+  input.add('KeyW');tick(115);input.clear();tick(7)
+  check(rooms.byDesk,'cannot reach '+label)
+  const coins=rooms.coins
+  action('KeyI');tick(2)
+  check(rooms.coins===coins+(label.startsWith('岐黄')?8:-8),'service '+label)
+  if(label.startsWith('岐黄')){
+   action('KeyI');check(rooms.coins===coins+8&&rooms.stamp===1,'duplicate reward')
+  }
+ }
+ action('KeyN');tick(3)
+ if(name==='北食堂'){
+  check(rooms.heading==='地下超市'&&rooms.store,'B1 floor')
+  report.halls.push(rooms.heading)
+  action('KeyN');tick(2)
+ }
+ check(rooms.heading===names[0]&&rooms.targets.some(a=>a.name==='餐桌'),'cycle')
+ action('KeyF');tick(2);check(!rooms.active&&!rooms.multi&&Math.hypot(p.x-d.x,p.z-d.z)<1,'leave')
+}
+report.coins=rooms.coins
+

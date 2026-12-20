@@ -1,0 +1,13 @@
+await setArt(true,false)
+check(realism.active,'realism')
+const marks=[
+ [0,414,0,-.258,'南门近景'],[0,440,0,-.158,'南门全景'],
+ [0,143,0,-.26,'图书馆正面'],[17,97,.34,-.18,'图书馆入口'],
+ [312,-228,Math.PI/2,-.09,'田径看台'],[113,48,-.6,-.18,'飞檐亭'],
+ [161,-100,0,-.2,'学院立面'],[-165,-170,0,-.18,'公寓立面']]
+action('KeyF');action('KeyC')
+for(let [x,z,a,h,name] of marks){
+ p.set(x,0,z);yaw=camYaw=a;lift=h;manualAim=true;tick(3)
+ await snap('写实·'+name)
+}
+report.triangles=renderer.info.render.triangles

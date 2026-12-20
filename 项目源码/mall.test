@@ -1,0 +1,71 @@
+await setArt(true,false)
+const go=name=>{openSheet('map');showChoice(destinations.find(q=>q[2]===name));startExplore(true);tick(8)}
+go('北食堂')
+check(rooms.near?.name==='北食堂','wrong entry')
+await snap('北食堂·登阶前')
+input.add('KeyW')
+const steps=new Set()
+for(let i=0;i<66;i++){tick(1);steps.add(+p.y.toFixed(2))}
+input.clear();tick(3)
+report.steps=[...steps]
+check(steps.size===13&&p.y>3.8,'stairs '+[...steps])
+action('KeyI');tick(3);check(rooms.heading==='北一食堂','upstairs')
+action('KeyN');action('KeyN');action('KeyN');tick(2)
+check(rooms.store,'stairs to shop');action('KeyF');tick(6)
+check(rooms.near?.name==='地下超市','wrong B1 exit')
+go('地下超市')
+await snap('北食堂·地超门前')
+action('KeyI');tick(4);check(rooms.store,'cannot enter mall')
+await snap('地超·入口')
+function walk(x,z){
+ const dx=x-p.x,dz=z-p.z
+ yaw=camYaw=Math.atan2(-dx,-dz);pace=slip=0
+ input.add('KeyW')
+ tick(Math.round(Math.hypot(dx,dz)/.14))
+ input.clear();tick(14)
+ check(Math.hypot(p.x-x,p.z-z)<.32,'walk blocked to '+[x,z])
+}
+walk(0,20.8);walk(-20.9,20.8)
+await snap('地超·茶饮门面')
+report.stores=[]
+for(const [name,k,z,css,ids] of b1Stalls){
+ if(z===21&&k>0){walk(-20.9,20.8);walk(20.9,20.8)}
+ walk(k*20.9,z)
+ walk(k*27.68,z)
+ check(rooms.prompt().includes(name),'wrong prompt '+name)
+ if([0,3,5].includes(ids[0]))await snap('地超·'+name)
+ action('KeyI')
+ check(frozen&&rooms.shop.active&&$('#shopTitle').textContent===name,'menu '+name)
+ const goods=Array.from($('#shopB1 .stockGrid').children).filter(b=>!b.hidden)
+ check(goods.length===2,'offer count')
+ report.stores.push([name,...goods.map(b=>b.querySelector('strong').textContent)])
+ if(!ids[0])await snap('地超·购买')
+ const price=parseInt(goods[1].querySelector('b').textContent)
+ const before=rooms.coins
+ if(k>0)goods[1].click();else action('Digit2')
+ check(rooms.coins===before-(before>=price?price:0),'payment '+name)
+ if(before<price)check($('#shopB1 [role=status]').textContent.includes('还差'),'feedback')
+ if(!ids[0])check(rooms.boost,'tea')
+ action('Escape');tick(5)
+ check(!frozen&&!rooms.shop.active,'resume')
+ walk(k*20.9,z)
+}
+walk(20.9,20);walk(-9.7,20.5)
+yaw=camYaw=pi;tick(6)
+check(rooms.prompt().startsWith('理发店'),'salon missing')
+action('KeyI');action('Digit3');tick(4)
+check(!rooms.shop.active&&human.cut===2&&view===0&&rooms.coins===7,'haircut')
+await snap('地超·理发店')
+view=3;orbit=0
+walk(0,20);walk(0,10)
+await snap('地超·综合超市')
+walk(0,-5.9);action('KeyI')
+check(rooms.shop.active&&$('#shopTitle').textContent==='地下超市','checkout')
+action('KeyI');tick(4)
+const counter=rooms.targets.find(a=>a.name==='柜台')
+hits.impact(counter,new V(0,232,-9.7),0,false,()=>{})
+check(counter.demolished&&!rooms.byDesk,'shopping after destruction')
+action('KeyF');tick(2);check(!rooms.active&&rooms.near?.name==='地下超市','leave mall')
+reset();tick(5)
+check(!counter.demolished&&rooms.coins===30&&!rooms.benefits.length,'reset mall')
+report.completed=true

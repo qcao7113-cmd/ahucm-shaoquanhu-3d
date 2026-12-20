@@ -1,0 +1,55 @@
+await setArt(true,false)
+action('Digit3')
+const car=streets.cars[0],initial=car.o.position.clone(),dir=new V(sin(car.o.rotation.y),0,cos(car.o.rotation.y))
+p.copy(initial).addScaledVector(dir,16)
+yaw=camYaw=car.o.rotation.y;tick(1)
+const q=car.o.position.clone();q.y=1.66
+const src=p.clone().setY(3.3)
+const h=hits.trace(src,q)
+check(h===car,'failed ray to traffic car '+h?.kind)
+hits.impact(h,q,1,false,()=>{})
+check(hits.chips.length>3&&!car.body,'single round no feedback')
+hits.impact(h,q,2,false,()=>{})
+check(car.body&&collapse.physics.cars.size===1,'no dynamic vehicle')
+let angleMax=1
+for(let i=0;i<100;i++){
+ tick(1)
+ const up=new V(0,1,0).applyQuaternion(car.o.quaternion)
+ angleMax=Math.min(angleMax,up.y)
+ if(i===31)await snap('实测·车辆翻滚')
+}
+check(angleMax<-.5&&car.body.position.y>.7,'vehicle failed to roll')
+p.set(0,0,335);tick(830)
+check(!car.body&&!car.broken&&car.o.position.y===0,'traffic failed to recover')
+report.roll=angleMax
+reset();action('Digit3');p.set(0,0,423);yaw=camYaw=0;lift=-.18
+const frame=gateSections.find(q=>q.name==='南门门楣')
+const end=new V(0,23,367),s=p.clone().setY(7.5),first=hits.trace(s,end)
+check(first?.owner===frame,'ray lost arch '+first?.name)
+for(let i=0;i<2;i++)hits.impact(first,end,2,false,()=>{})
+const slabs=collapse.physics.slabs
+check(frame.demolished&&slabs.length>=30&&slabs.every(o=>o.W>0&&o.H>0&&o.D>0),'invalid gate slabs')
+check(!solidAt(15,369.5,0,.6),'fallen gate pillar solid')
+report.gateDebris=slabs.length
+tick(32);await snap('实测·校门碎块')
+tick(105)
+check(slabs.every(q=>Number.isFinite(q.body.position.y)&&q.body.position.y>-.1),'fragments lost')
+reset();tick(2)
+check(!frame.demolished&&solidAt(15,369.5,0,.6)&&collapse.physics.world.bodies.length===1,'stale debris')
+const d=rooms.doors.find(d=>d.b.name==='北食堂')
+p.set(d.x,0,d.z);tick(1);action('KeyI');tick(3)
+check(rooms.active,'dining entry')
+action('Digit3');tick(2)
+check(p.y===rooms.floor,'weapon selection changed indoor height')
+const top=rooms.targets.find(a=>a.name==='柜台')
+const iPoint=new V(-2,rooms.floor+1,-11)
+check(hits.trace(new V(-2,rooms.floor+1,6),iPoint)===top,'interior trace missed counter')
+hits.impact(top,iPoint,2,false,()=>{})
+check(top.demolished&&!top.o.visible&&rooms.free(-2,-10),'invisible furniture collision')
+for(let j=0;j<2;j++){
+ let from=new V(0,rooms.floor+4,0),to=new V(0,rooms.floor+4,-35)
+ const a=hits.trace(from,to);check(a?.immobile,'indoor wall')
+ hits.impact(a,to,2,false,()=>{})
+}
+tick(2);check(!rooms.active&&d.b.demolished&&!d.sprite.visible,'demolished building still available')
+reset();tick(2);check(!top.demolished&&!d.b.demolished,'indoor reset')
