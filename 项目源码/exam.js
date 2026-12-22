@@ -7,8 +7,8 @@ function createExam({ui,root,player,human,mk,B,S,piece,beam3,bakeRigid,tag,shado
   ['紫微法杖','星阵 · 落雷','da98ff',.78,106,160,'M8 42 29 21 M23 10 36 5 43 12 38 25 27 25 23 21z M29 15 34 11 37 14 32 19z M9 34 16 41']
  ]
  const P=player.position,field=new V(311,0,-228),sceneFX=mk(root)
- const base=mk(root),boss=mk(base),device=mk(root),wings=mk(human.o,0,2.9,.65)
- const hold=mk(human.arms[1].hand,0,-.81,-.25)
+ const base=mk(root),boss=mk(base),device=mk(root),wings=mk(human.o,...(human.wingAt||[0,2.9,.65]))
+ const hold=mk(human.arms[1].hand,...(human.grip||[0,-.81,-.25]))
  const weapons3d=weapons.map(()=>mk(hold))
  const icon=i=>'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="'+weapons[i][6]+'"/></svg>'
  ui.insertAdjacentHTML('beforeend',`

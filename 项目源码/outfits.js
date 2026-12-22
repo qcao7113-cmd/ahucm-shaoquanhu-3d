@@ -2,6 +2,8 @@
 function createOutfits({characters,mk,B,S,beam3,piece,bakeRigid,uniforms}){
  const normal=[],replacement=[],profile=[]
  for(const [i,actor] of characters.entries()){
+  // 奶龙自带校服，写实画风里也保持原样，不套雨衣。
+  if(actor.dragon)continue
   const {head,body,guard,arms,legs}=actor,main=i<2
   const coat=guard?0x656a5d:main?0x3f5146:[0x3e536e,0xb48c65,0x718d75,0x704347,0xe6d7c0,0x3b414c,0x51808b][i%7]
   const pants=0x303940,black=0x161d24,boots=0x332f29,cloth=0x273031,metal=0x697570
@@ -200,6 +202,6 @@ function createOutfits({characters,mk,B,S,beam3,piece,bakeRigid,uniforms}){
   for(const o of normal)o.visible=!on
   for(const [,head] of profile)head.visible=!on
   for(const rig of replacement)rig.visible=on
-  characters[0].realHead(on)
+  characters[0].realHead?.(on)
  }
 }

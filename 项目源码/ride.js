@@ -181,6 +181,91 @@ function person(p,guard=false){
  animate(true,0,0)
  return actor
 }
+// 奶龙：圆滚滚的黄色小龙，穿安徽中医药大学校服。关节结构与 person 一致，
+// 所以驾驶、跳跃、飞行和答题都沿用同一套动画。
+function nailong(p){
+ const o=mk(p),body=mk(o),legs=[],arms=[]
+ const fur=0xffbd2b,belly=0xfff2d2,claw=0x6b4a33,iris=0x1f7a4a,ink=0x241b16,eyeWhite=0xfffdf3
+ const cloth=0x1c6157,trim=0x30b49e,cuff=0xfff9e8,boot=0xfffdf6
+ // 圆身体与奶白肚皮
+ S(body,fur,0,1.86,0,.86,.90,.80)
+ S(body,belly,0,1.80,-.52,.62,.72,.34)
+ // 校服外套：球壳留出前襟，肚皮从中露出
+ piece(body,geom('dragonVest',()=>new T.SphereGeometry(1,36,22,pi*1.5+.58,2*pi-1.16,.52,2.30)),cloth,0,1.86,0,.91,.95,.85)
+ piece(body,geom('dragonCollar',()=>new T.TorusGeometry(1,.15,10,40)),cuff,0,2.62,.02,.46,.46,.46).rotation.x=pi/2
+ // 背后校名，随外套弧面弯折
+ const print=canvas(768,168)
+ print.fillStyle='#1c6157';print.fillRect(0,0,768,168)
+ print.fillStyle='#fff9e8';print.textAlign='center';print.textBaseline='middle'
+ print.font='bold 104px "Microsoft YaHei", sans-serif'
+ print.fillText('安徽中医药大学',384,92,700)
+ piece(body,geom('dragonPrint',()=>new T.CylinderGeometry(1,1,1,40,1,true,-.78,1.56)),texture(print),0,2.02,0,.89,.26,.89)
+ // 尾巴
+ beam3(body,fur,[0,1.52,.66],[0,1.14,1.16],.12)
+ S(body,fur,0,1.12,1.20,.10,.10,.13)
+ for(const k of [-1,1]){
+  // 校服长裤、薄荷侧条与白球鞋
+  const leg=mk(body,k*.31,1.06,.03)
+  beam3(leg,cloth,[0,0,0],[0,-.28,0],.295)
+  S(leg,cloth,0,-.26,0,.30,.26,.30)
+  B(leg,trim,k*.275,-.22,.02,.03,.22,.075)
+  const lower=mk(leg,0,-.28,0)
+  beam3(lower,cloth,[0,0,0],[0,-.30,0],.25)
+  S(lower,boot,0,-.44,-.12,.26,.16,.40)
+  B(lower,trim,0,-.515,-.13,.245,.045,.38)
+  legs.push({leg,lower,k})
+  // 袖子、袖口与三只小爪
+  const arm=mk(body,k*.72,2.24,.02)
+  beam3(arm,cloth,[0,0,0],[k*.34,-.32,.02],.20)
+  S(arm,cloth,k*.34,-.32,.02,.21,.21,.21)
+  const hand=mk(arm,k*.34,-.34,.02)
+  S(hand,cuff,0,.01,0,.185,.075,.185)
+  S(hand,fur,0,-.11,-.01,.185,.17,.175)
+  for(let j=-1;j<=1;j++){
+   const c=piece(hand,geom('dragonClaw',()=>new T.ConeGeometry(1,1,7)),claw,j*.07,-.22,-.08,.034,.10,.034)
+   c.rotation.x=pi
+  }
+  arms.push({arm,hand,k})
+ }
+ // 大脑袋：一只眼睛一枚绿瞳，配一条简单的笑
+ const head=mk(body,0,3.44,.02)
+ S(head,fur,0,0,0,.90,.86,.82)
+ for(const k of [-1,1]){
+  S(head,fur,k*.86,.04,.02,.11,.16,.13)
+  S(head,eyeWhite,k*.29,.09,-.70,.185,.245,.11)
+  S(head,iris,k*.29,.085,-.775,.115,.155,.07)
+  S(head,ink,k*.29,.08,-.805,.054,.08,.045)
+  S(head,0xffffff,k*.325,.155,-.835,.03,.04,.02)
+  S(head,ink,k*.075,-.24,-.805,.022,.016,.012)
+ }
+ piece(head,geom('dragonSmile',()=>new T.TorusGeometry(1,.075,8,28,1.9)),ink,0,-.38,-.655,.22,.22,.22).rotation.z=pi+(pi-1.9)/2
+ const hair=mk(head)
+ const hat=mk(head)
+ // 骑行时自动戴上的薄荷头盔，只压住头顶并留出帽檐和下颌带
+ piece(hat,geom('dragonHelm',()=>new T.SphereGeometry(1,30,18,0,2*pi,0,1.32)),trim,0,.02,0,.93,.95,.93)
+ B(hat,cuff,0,.46,-.86,.92,.07,.30)
+ B(hat,lemon,0,.86,-.14,.34,.07,.30)
+ for(const k of [-1,1])beam3(hat,cuff,[k*.66,.34,-.06],[k*.52,-.28,-.07],.032)
+ const actor={o,animate,arms,legs,body,head,hat,cut:0,dragon:true,grip:[0,-.13,-.01],wingAt:[0,2.30,.68]}
+ function animate(ride,t,v){
+  actor.riding=ride
+  if(actor.cuts)actor.cuts.forEach(c=>c.visible=false)
+  const step=sin(t)*Math.min(1,Math.abs(v)*.23)
+  hat.visible=ride
+  body.position.set(0,ride?.55:.09+.1*Math.abs(step),ride?0:-.30)
+  body.rotation.x=ride?-.06:0
+  for(const {leg,lower,k} of legs){
+   leg.rotation.x=ride?1.28:k*step*.6
+   lower.rotation.x=ride?-1.02:Math.min(0,k*step*.5)
+  }
+  for(const {arm,hand,k} of arms){
+   arm.rotation.x=ride?.34:-k*step*.55
+   hand.rotation.x=ride?.22:.12
+  }
+ }
+ animate(true,0,0)
+ return actor
+}
 function cart(p){
  const o=mk(p),wheels=[]
  B(o,0x154d42,0,.87,0,4.78,.62,8.5)
@@ -208,7 +293,7 @@ function cart(p){
  return {o,wheels}
 }
 
-const player=mk(root),human=person(player),scooter=scoot(player,mint),bus=cart(player)
+const player=mk(root),human=nailong(player),scooter=scoot(player,mint),bus=cart(player)
 const groundContact=mk(root)
 shadowOf(groundContact,5.45,6.5)
 const hunter=mk(root),watchman=person(hunter,true),police=scoot(hunter,0x335376)
@@ -1952,6 +2037,7 @@ const rooms=createVenues({root,player,mk,B,S,beam3,piece,tag,bakeRigid,clock:()=
  },
  shopPause(){ungrab();input.clear();frozen=true;mixDrive()},shopResume:resume,
  haircut(i,preview){
+  if(human.dragon){if(preview)note('奶龙没有头发，理发师帮它擦干净了脑袋');return}
   human.cut=i;human.animate(false,0,0)
   if(preview){view=0;orbit=-1.13;manualAim=false;follow(0)}
  },
